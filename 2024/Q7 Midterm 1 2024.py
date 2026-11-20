@@ -1,5 +1,5 @@
 def zeroes(x):
-    if x > 1:
+    if x >= 1:
         return 0
     
     n = 0
