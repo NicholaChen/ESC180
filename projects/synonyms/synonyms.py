@@ -55,6 +55,10 @@ def build_semantic_descriptors(sentences):
     
     return d
 
+sentences = [['i','am','i'],['i','am','a','a']]
+print(build_semantic_descriptors(sentences))
+
+
 def build_semantic_descriptors_from_files(filenames):
     sentences = []
     for f in filenames:
@@ -91,7 +95,7 @@ def build_semantic_descriptors_from_files(filenames):
     return build_semantic_descriptors(sentences)
 
 def most_similar_word(word, choices, semantic_descriptors, similarity_fn):
-    max_similarity = -1
+    max_similarity = float('-inf')
     max_similarity_word = choices[0]
 
     for c in choices:

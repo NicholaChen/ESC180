@@ -26,20 +26,6 @@ def initialize():
     times_charged_past_90_1 = -360
     times_charged_past_90_2 = -360
 
-## Helper functions
-def my_min(a, b):
-    '''
-    Return the minimum of a and b equivalent to python min(a, b)
-
-    `a` (float or int)
-    `b` (float or int)
-    '''
-
-    if a < b:
-        return a
-    else:
-        return b
-
 def over_charged_count(cur_time):
     '''
     Return the number of times (up to 3) that the battery has charged to 90% in
@@ -111,7 +97,7 @@ def simulate_activity(activity, duration):
         fast_charge = duration_fast_charge_possible()
 
         # can't charge for over the given duration
-        fast_charge = my_min(duration, fast_charge)
+        fast_charge = min(duration, fast_charge)
 
         cur_charge += 3 * fast_charge
         cur_temp += 0.5 * fast_charge
@@ -126,7 +112,7 @@ def simulate_activity(activity, duration):
                 time_to_90 = 0
             
             # can't charge for over the given duration
-            slow_charge = my_min(time_to_90, duration)
+            slow_charge = min(time_to_90, duration)
 
             cur_charge += slow_charge
             cur_temp += slow_charge * 0.25
@@ -147,7 +133,7 @@ def simulate_activity(activity, duration):
                 time_to_80 = 0
             
             # can't charge for over the given duration
-            slow_charge = my_min(time_to_80, duration)
+            slow_charge = min(time_to_80, duration)
 
             cur_charge += slow_charge
             cur_temp += slow_charge * 0.25
@@ -160,7 +146,7 @@ def simulate_activity(activity, duration):
             if time_to_100 < 0: # can't charge over 100%
                 time_to_100 = 0
             
-            slow_charge = my_min(time_to_100, duration)
+            slow_charge = min(time_to_100, duration)
 
             cur_charge += slow_charge
             cur_temp += slow_charge * 0.25
@@ -175,7 +161,7 @@ def simulate_activity(activity, duration):
         time_to_0 = (cur_charge - 0) / 2
 
         # can't use for over the given duration
-        time_to_0 = my_min(time_to_0, duration)
+        time_to_0 = min(time_to_0, duration)
 
         cur_charge -= 2 * time_to_0
         cur_temp += time_to_0
@@ -183,7 +169,6 @@ def simulate_activity(activity, duration):
         duration -= time_to_0
 
         # at 0%
-        cur_temp -= duration
         cur_time += duration
 
         if cur_temp > 0:
@@ -196,7 +181,7 @@ def simulate_activity(activity, duration):
         time_to_0 = (cur_charge - 0) / 0.5
 
         # can't idle for over the given duration
-        time_to_0 = my_min(time_to_0, duration)
+        time_to_0 = min(time_to_0, duration)
 
         cur_charge -= 0.5 * time_to_0
 
@@ -205,10 +190,6 @@ def simulate_activity(activity, duration):
 
             if cur_temp < 0: # can't go below 0 deg C
                 cur_temp = 0
-        cur_time += duration
-    elif activity == "supercool":
-        # temp decreases 1C/min for some duration
-        cur_temp -= 1 * duration
         cur_time += duration
 
 def duration_fast_charge_possible():
@@ -227,7 +208,7 @@ def duration_fast_charge_possible():
     time_to_temp_40 = (40 - cur_temp) / 0.5
     time_to_charge_80 = (80 - cur_charge) / 3
 
-    return my_min(time_to_temp_40, time_to_charge_80) # return whatever is less
+    return min(time_to_temp_40, time_to_charge_80) # return whatever is less
 
 def get_cur_temp():
     '''
@@ -299,7 +280,7 @@ def charge_time_needed(minutes):
     fast_charge_needed = (minimum_charge - cur_charge_simulation) / 3
 
     # fast charge for whatever is less
-    fast_charge = my_min(fast_charge_needed, fast_charge)
+    fast_charge = min(fast_charge_needed, fast_charge)
 
     cur_charge_simulation += 3 * fast_charge
     cur_temp_simulation += 0.5 * fast_charge
@@ -320,7 +301,7 @@ def charge_time_needed(minutes):
             time_to_90 = 0
         
         # slow charge for as long as possible until 90%
-        slow_charge = my_min(time_to_90, slow_charge_needed)
+        slow_charge = min(time_to_90, slow_charge_needed)
 
         cur_charge_simulation += slow_charge
         cur_temp_simulation += slow_charge * 0.25
@@ -346,7 +327,7 @@ def charge_time_needed(minutes):
             slow_charge_needed = 0
         
         # slow charge (with bad health) as long as possible
-        slow_charge = my_min(time_to_80, slow_charge_needed)
+        slow_charge = min(time_to_80, slow_charge_needed)
 
         cur_charge_simulation += slow_charge
         cur_temp_simulation += slow_charge * 0.25
@@ -364,7 +345,7 @@ def charge_time_needed(minutes):
             time_to_100 = 0
         
         # charge to 100% or until the minimum charge needed
-        slow_charge = my_min(time_to_100, slow_charge_needed)
+        slow_charge = min(time_to_100, slow_charge_needed)
 
         cur_charge_simulation += slow_charge
         cur_temp_simulation += slow_charge * 0.25
@@ -381,7 +362,8 @@ if __name__ == "__main__":
     initialize()
     simulate_activity("idle", 20)
     print(get_cur_temp())
-    simulate_activity("supercool", 5)
-    print(get_cur_temp())
-    simulate_activity("idle", 5)
-    print(get_cur_temp())
+    simulate_activity("use", 50)
+    print(get_cur_charge(), get_cur_temp())
+    simulate_activity("charge", 30)
+    print(get_cur_charge(), get_cur_temp())
+    print(charge_time_needed(40))

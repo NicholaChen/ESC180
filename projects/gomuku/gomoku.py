@@ -57,8 +57,12 @@ def is_bounded(board, y_end, x_end, length, d_y, d_x):
         return "SEMIOPEN"
     return "CLOSED"
 
-
 def detect_row(board, col, y_start, x_start, length, d_y, d_x):
+    a,b,c = detect_row_improved(board, col, y_start, x_start, length, d_y, d_x)
+
+    return a,b
+
+def detect_row_improved(board, col, y_start, x_start, length, d_y, d_x):
     open_seq_count = 0
     semi_open_seq_count = 0
     closed_seq_count = 0
@@ -91,22 +95,26 @@ def detect_row(board, col, y_start, x_start, length, d_y, d_x):
                     open_seq_count += 1
                 elif b == "SEMIOPEN":
                     semi_open_seq_count += 1
-                else:
+                elif b == "CLOSED":
                     closed_seq_count += 1
         y += d_y
         x += d_x
 
     return open_seq_count, semi_open_seq_count, closed_seq_count
 
-
 def detect_rows(board, col, length):
-    open_seq_count, semi_open_seq_count = 0, 0
+    a,b,c = detect_rows_improved(board, col, length)
 
-    # Top row; y = 0 - detect row vertically +y or diagonally +y +-x
+    return a,b
+
+def detect_rows_improved(board, col, length):
+    open_seq_count, semi_open_seq_count, closed_seq_count = 0, 0, 0
+
+    # Top row; y = 0 - detect row vertically (+y) or diagonally (+y +/-x)
     for i in range(len(board)):
-        o_1, s_o_1, c_1 = detect_row(board, col, 0, i, length, 1, 0)
-        o_2, s_o_2, c_2 = detect_row(board, col, 0, i, length, 1, 1)
-        o_3, s_o_3, c_3 = detect_row(board, col, 0, i, length, 1, -1)
+        o_1, s_o_1, c_1 = detect_row_improved(board, col, 0, i, length, 1, 0)
+        o_2, s_o_2, c_2 = detect_row_improved(board, col, 0, i, length, 1, 1)
+        o_3, s_o_3, c_3 = detect_row_improved(board, col, 0, i, length, 1, -1)
 
         open_seq_count += o_1 + o_2 + o_3
         semi_open_seq_count += s_o_1 + s_o_2 + s_o_3
@@ -114,15 +122,18 @@ def detect_rows(board, col, length):
 
     # Left column; x = 0 - detect rows horiz (+x) or diag rightdown (+y +x)
     for i in range(len(board)):
-        o_1, s_o_1, c_1 = detect_row(board, col, i, 0, length, 0, 1)
-        o_2, s_o_2, c_2 = detect_row(board, col, i, 0, length, 1, 1)
-
+        o_1, s_o_1, c_1 = detect_row_improved(board, col, i, 0, length, 0, 1)
+        if i != 1:
+            o_2, s_o_2, c_2 = detect_row_improved(board, col, i, 0, length, 1, 1)
+        else:
+            o_2 = s_o_2 = c_2 = 0
+        
         open_seq_count += o_1 + o_2
         semi_open_seq_count += s_o_1 + s_o_2
         closed_seq_count += c_1 + c_2
-    # Right coln; x = len(board)-1 -> detect rows diagonally leftdown +y -x
+    # Right coln; x = len(board)-1 -> detect rows diagonally leftdown (+y -x)
     for i in range(len(board)):
-        o, s_o, c = detect_row(board, col, i, len(board) - 1, length, 1, -1)
+        o, s_o, c = detect_row_improved(board, col, i, len(board) - 1, length, 1, -1)
         # others not needed because "diagonally down left" is only missing case
         open_seq_count += o
         semi_open_seq_count += s_o
@@ -191,13 +202,13 @@ def score(board):
 
 
 def is_win(board):
-    a, b, c = detect_rows(board, "w", 5)
+    a, b, c = detect_rows_improved(board, "w", 5)
 
     if a > 0 or b > 0 or c > 0:
         # if there are nonzero o/so/c seqs of 5 whites
         return "White won"
 
-    a, b, c = detect_rows(board, "b", 5)
+    a, b, c = detect_rows_improved(board, "b", 5)
 
     if a > 0 or b > 0 or c > 0:
         #if there are nonzero o/so/c seqs of 5 blacks
