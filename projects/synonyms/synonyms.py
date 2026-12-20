@@ -55,10 +55,6 @@ def build_semantic_descriptors(sentences):
     
     return d
 
-sentences = [['i','am','i'],['i','am','a','a']]
-print(build_semantic_descriptors(sentences))
-
-
 def build_semantic_descriptors_from_files(filenames):
     sentences = []
     for f in filenames:
@@ -119,10 +115,22 @@ def run_similarity_test(filename, semantic_descriptors, similarity_fn):
     for line in file:
         line = line.strip()
         
-        options = line.split(" ")
+        if line == "": # skip blank lines, e.g. at the end of the file
+            continue
+
+        options = line.split()
 
         if most_similar_word(options[0], options[2:], semantic_descriptors, similarity_fn) == options[1]:
             correct += 1
 
         total += 1
+    file.close()
+
     return correct / total * 100
+
+
+if __name__ == "__main__":
+    sem_descriptors = build_semantic_descriptors_from_files(["wp.txt",
+                                                             "sw.txt"])
+    res = run_similarity_test("test.txt", sem_descriptors, cosine_similarity)
+    print(res, "of the guesses were correct")

@@ -123,7 +123,7 @@ def detect_rows_improved(board, col, length):
     # Left column; x = 0 - detect rows horiz (+x) or diag rightdown (+y +x)
     for i in range(len(board)):
         o_1, s_o_1, c_1 = detect_row_improved(board, col, i, 0, length, 0, 1)
-        if i != 1:
+        if i != 0: # (0, 0) diagonal already counted from the top row
             o_2, s_o_2, c_2 = detect_row_improved(board, col, i, 0, length, 1, 1)
         else:
             o_2 = s_o_2 = c_2 = 0
@@ -160,8 +160,6 @@ def search_max(board):
                 # ^ stores dictionary entry: key = move, value = score
 
     max_score = max(scores.values()) #finds max value = score,
-
-    print(max_score)
 
     for k, v in scores.items(): #for key value in the dict. items
         if v == max_score: #if the value entry = the max
